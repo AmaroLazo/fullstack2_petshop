@@ -38,7 +38,7 @@ export const Login = () => {
   }
 
   return (
-    <section className="mx-auto w-full max-w-lg px-4 py-12">
+    <section className="hc-auth-page hc-auth-login">
       <Card className="border-[#e8daef] bg-white shadow-lg">
         <CardHeader className="space-y-2 text-center">
           <CardTitle className="text-3xl text-[#3D2645]">Iniciar sesión</CardTitle>

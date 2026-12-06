@@ -52,7 +52,7 @@ export const Registro = () => {
   }
 
   return (
-    <section className="mx-auto max-w-md space-y-5 px-4 py-12">
+    <section className="hc-auth-page hc-auth-register space-y-5">
       <h1 className="text-2xl font-bold">Crear cuenta</h1>
       <p className="text-sm text-muted-foreground">La cuenta se guardará en el microservicio de usuarios (MySQL).</p>
       <form onSubmit={enviar} className="space-y-4">

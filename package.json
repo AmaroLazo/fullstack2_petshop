@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:ngrok": "vite --config vite.ngrok.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

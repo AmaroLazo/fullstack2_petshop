@@ -12,7 +12,7 @@ export function ErrorPagina() {
 
 function MensajePagina({ titulo, mensaje }: { titulo: string; mensaje: string }) {
   return (
-    <section className="mx-auto max-w-xl space-y-4 px-5 py-14">
+    <section className="hc-page-message space-y-4">
       <h1 className="text-3xl font-bold text-[#3D2645]">{titulo}</h1>
       <p>{mensaje}</p>
       <nav aria-label="Opciones de navegación" className="flex flex-wrap gap-4 text-[#6C2A8A]">

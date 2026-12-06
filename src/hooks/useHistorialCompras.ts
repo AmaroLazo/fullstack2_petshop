@@ -5,10 +5,18 @@ import { obtenerPagosPorPedido, type PagoRegistrado } from '../services/pago.ser
 
 const PEDIDOS_POR_PAGINA = 10
 
+export function numerarPedidos(pedidos: PedidoCliente[]) {
+  const instante = (pedido: PedidoCliente) => Date.parse(pedido.createdAt) || 0
+  return [...pedidos]
+    .sort((a, b) => instante(a) - instante(b) || a.orderId - b.orderId)
+    .map((pedido, indice) => ({ ...pedido, numeroCompra: indice + 1 }))
+    .reverse()
+}
+
 export const useHistorialCompras = () => {
   const { usuario, validarUsuario } = useAuth()
-  const [pedidos, setPedidos] = useState<PedidoCliente[]>([])
-  const [pagos, setPagos] = useState<Record<number, PagoRegistrado>>({})
+  const [pedidos, setPedidos] = useState<ReturnType<typeof numerarPedidos>>([])
+  const [pagos, setPagos] = useState<Record<number, PagoRegistrado | null>>({})
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   const [pagina, setPagina] = useState(0)
@@ -25,7 +33,7 @@ export const useHistorialCompras = () => {
     try {
       const cuenta = await validarUsuario()
       const resultado = await listarPedidosPorUsuario(cuenta.userId)
-      setPedidos([...resultado].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()))
+      setPedidos(numerarPedidos(resultado))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo obtener el historial.')
     } finally { setCargando(false) }
@@ -37,13 +45,12 @@ export const useHistorialCompras = () => {
     const cargarPagos = async () => {
       const respuestas = await Promise.allSettled(visibles.map((pedido) => obtenerPagosPorPedido(pedido.orderId)))
       if (!vigente) return
-      const porPedido: Record<number, PagoRegistrado> = {}
+      const porPedido: Record<number, PagoRegistrado | null> = {}
       const noDisponibles: number[] = []
       respuestas.forEach((r, indice) => {
         const id = visibles[indice].orderId
         if (r.status === 'rejected') { noDisponibles.push(id); return }
-        const exitoso = r.value.find((p) => p.status === 'SUCCESS')
-        if (exitoso) porPedido[id] = exitoso
+        porPedido[id] = r.value.find((p) => p.status === 'SUCCESS') ?? null
       })
       setPagos(porPedido)
       setPagosNoDisponibles(noDisponibles)

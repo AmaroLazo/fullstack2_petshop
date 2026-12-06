@@ -1,3 +1,4 @@
+import icono from '../assets/huellitas/icono.png'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
@@ -49,7 +50,7 @@ export const UsuarioLayout = () => {
                     <div className="hc-header-inner">
                         <Link to="/" className="hc-brand" aria-label="Huellitas Club, inicio">
                             <img
-                                src="https://github.com/AmaroLazo/fullstack2_petshop/blob/hileok/img/icono.png?raw=true"
+                                src={icono}
                                 alt=""
                                 className="hc-brand-logo"
                             />

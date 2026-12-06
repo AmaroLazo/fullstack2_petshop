@@ -11,7 +11,11 @@ const clp = (valor: number) => Math.round(valor).toLocaleString('es-CL', {
 })
 
 const control = 'w-full rounded-xl border border-purple-200 bg-white px-4 py-3 text-[#3D2645] outline-none focus:border-[#6C2A8A]'
-const btn = 'rounded-xl bg-[#6C2A8A] px-5 py-3 font-bold text-white hover:bg-[#4B1B65] disabled:cursor-not-allowed disabled:opacity-50'
+const btn = 'hc-purchase-primary'
+const etapasCompra = [
+  ['direccion', 'Dirección'], ['metodo', 'Método'], ['tarjeta', 'Tarjeta'],
+  ['cuotas', 'Cuotas'], ['resumen', 'Resumen'], ['completado', 'Confirmación'],
+]
 
 export const Checkout = () => {
   const { usuario } = useAuth()
@@ -31,19 +35,31 @@ export const Checkout = () => {
   if (usuario.role === 'ADMIN') return <Navigate to="/carrito" replace />
   if (items.length === 0 && !compra && !pendienteDetectado) return <Navigate to="/carrito" replace />
 
+  const etapas = etapasCompra.filter(([id]) => id !== 'cuotas' || metodo === 'CREDITO')
+  const etapaActual = etapas.findIndex(([id]) => id === (paso === 'procesando' ? 'resumen' : paso))
+  const direccionResumen = pedidoPendiente ? pedidoPendiente.shippingAddress : direccion
+  const unidades = pedidoPendiente
+    ? pedidoPendiente.items.reduce((suma, item) => suma + item.quantity, 0)
+    : items.reduce((suma, item) => suma + item.cantidad, 0)
+  const mostrarResumen = paso !== 'completado' && paso !== 'procesando'
+
   return (
-    <section className="mx-auto max-w-6xl space-y-6 px-4 py-9 sm:px-6">
-      {paso !== 'completado' && paso !== 'procesando' && <Link to="/carrito" className="inline-flex items-center gap-2 text-sm font-bold text-[#6C2A8A]"><ArrowLeft size={18}/> Volver al carrito</Link>}
-      <div>
-        <h1 className="text-3xl font-extrabold text-[#3D2645]">Continuar compra</h1>
-        <p className="mt-1 text-sm text-gray-500">Selecciona la dirección de entrega y completa tus datos de pago.</p>
+    <section className="hc-purchase">
+      <div className="hc-purchase-header">
+        <div><h1>Continuar compra</h1><p>Entrega y pago del pedido</p></div>
+        {mostrarResumen && <Link to="/carrito" className="hc-purchase-secondary"><ArrowLeft size={18}/> Volver al carrito</Link>}
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="space-y-5 rounded-2xl border border-purple-100 bg-white p-5 shadow-sm sm:p-7">
-          <nav aria-label="Progreso de compra" className="flex flex-wrap gap-2 text-xs font-bold">
-            {(['direccion', 'metodo', 'tarjeta', ...(metodo === 'CREDITO' ? ['cuotas'] : []), 'resumen', 'completado'] as string[]).map((etapa, i) => (
-              <span key={etapa} className={`rounded-full px-3 py-2 ${paso === etapa ? 'bg-[#6C2A8A] text-white' : 'bg-purple-50 text-[#6C2A8A]'}`}>{i + 1}. {etapa === 'direccion' ? 'Dirección' : etapa === 'metodo' ? 'Método' : etapa === 'tarjeta' ? 'Tarjeta' : etapa === 'cuotas' ? 'Cuotas' : etapa === 'resumen' ? 'Resumen' : 'Confirmación'}</span>
-            ))}
+      <div className={mostrarResumen ? 'hc-purchase-grid' : undefined}>
+        <div className="hc-purchase-panel space-y-5 p-4 sm:p-7">
+          <nav aria-label="Progreso de compra">
+            <ol className="hc-checkout-steps">
+              {etapas.map(([id, nombre], i) => (
+                <li key={id} aria-current={i === etapaActual ? 'step' : undefined}
+                  className={i < etapaActual ? 'hc-checkout-step-done' : undefined}>
+                  <span aria-hidden="true">{i + 1}</span>{nombre}
+                </li>
+              ))}
+            </ol>
           </nav>
           {pendienteDetectado && paso !== 'completado' && <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
             <p>Tienes un pedido anterior pendiente de verificar.</p>
@@ -55,7 +71,7 @@ export const Checkout = () => {
           {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
           {pagoFallido && paso !== 'procesando' && paso !== 'completado' ? (
             <section className="space-y-3">
-              <h2 className="text-xl font-bold">Reintentar pago del pedido #{pagoFallido.orderId}</h2>
+              <h2 className="text-xl font-bold">Reintentar pago del pedido</h2>
               <p><strong>Método guardado:</strong> {pagoFallido.method === 'CREDITO' ? 'Crédito' : 'Débito'}</p>
               <p><strong>Cuotas:</strong> {pagoFallido.installments ?? 1}</p>
               <p><strong>Total a pagar:</strong> {clp(pagoFallido.amount)}</p>
@@ -100,7 +116,7 @@ export const Checkout = () => {
             <div className="space-y-5">
               <h2 className="text-xl font-extrabold text-[#3D2645]">Selecciona el método de pago</h2>
               <p className="text-sm text-gray-600">Dirección: {formatearDireccion(pedidoPendiente ? pedidoPendiente.shippingAddress : direccion)}</p>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="hc-payment-options grid gap-3 sm:grid-cols-2">
                 <button type="button" onClick={() => seleccionarMetodo('DEBITO')} className="flex items-center gap-3 rounded-xl border-2 border-purple-200 p-5 text-left font-bold text-[#3D2645] hover:border-[#6C2A8A] hover:bg-purple-50"><Wallet size={30} className="text-[#6C2A8A]"/> Tarjeta de débito</button>
                 <button type="button" onClick={() => seleccionarMetodo('CREDITO')} className="flex items-center gap-3 rounded-xl border-2 border-purple-200 p-5 text-left font-bold text-[#3D2645] hover:border-[#6C2A8A] hover:bg-purple-50"><CreditCard size={30} className="text-[#6C2A8A]"/> Tarjeta de crédito</button>
               </div>
@@ -137,7 +153,7 @@ export const Checkout = () => {
           ) : paso === 'completado' && compra ? (
             <div className="space-y-5">
               <div className="flex items-center gap-3 text-green-700"><PackageCheck size={38}/><h2 className="text-2xl font-extrabold">¡Compra completada!</h2></div>
-              <div className="rounded-xl border border-green-200 bg-green-50 p-4"><p className="font-bold">ID de compra: #{compra.pedido.orderId}</p><p className="text-sm">ID de pago: #{compra.pago.id}</p><p className="text-sm">Estado: {compra.pedido.status === 'EN_PREPARACION' ? 'En preparación' : compra.pedido.status}</p></div>
+              <div className="rounded-xl border border-green-200 bg-green-50 p-4"><p className="font-bold">Pago confirmado</p><p className="text-sm">Estado: {compra.pedido.status === 'EN_PREPARACION' ? 'En preparación' : compra.pedido.status}</p></div>
               <h3 className="font-extrabold text-[#3D2645]">Comprobante de compra</h3>
               <div className="space-y-2">{compra.pedido.items?.map((i) => <div key={i.id} className="flex justify-between gap-3 border-b pb-2 text-sm"><span>{i.quantity} × {i.productName}</span><strong>{clp(i.subtotal)}</strong></div>)}</div>
               <p><strong>Dirección:</strong> {formatearDireccion(compra.pedido.shippingAddress) || 'Sin dirección registrada'}</p>
@@ -194,15 +210,15 @@ export const Checkout = () => {
             </div>
           )}
         </div>
-        {paso !== 'completado' && paso !== 'procesando' && <aside className="rounded-2xl border border-purple-100 bg-white p-6 shadow-sm">
-          <h2 className="text-xl font-extrabold text-[#3D2645]">Resumen de compra</h2>
-          <p className="mt-2 text-sm text-gray-500">{items.reduce((s, i) => s + i.cantidad, 0)} productos</p>
+        {mostrarResumen && <aside className="hc-purchase-panel hc-purchase-summary">
+          <h2>Resumen de compra</h2>
+          <p className="text-sm text-gray-500">{unidades} {unidades === 1 ? 'unidad' : 'unidades'}</p>
           <dl className="mt-5 space-y-3 text-sm">
             <div className="flex justify-between gap-3"><dt>Subtotal neto</dt><dd>{clp(subtotal)}</dd></div>
             <div className="flex justify-between gap-3"><dt>IVA (19 %)</dt><dd>{clp(iva)}</dd></div>
-            <div className="flex justify-between gap-3 border-t pt-3 text-lg font-extrabold text-[#3D2645]"><dt>Total</dt><dd>{clp(total)}</dd></div>
+            <div className="hc-purchase-total"><dt>Total</dt><dd>{clp(total)}</dd></div>
           </dl>
-          {direccion && <p className="mt-5 text-xs text-gray-500">Entrega: {formatearDireccion(direccion)}</p>}
+          {direccionResumen && <p className="mt-5 flex items-start gap-2 text-sm text-[#51335C]"><MapPin size={16} className="mt-0.5 shrink-0" aria-hidden="true" />{formatearDireccion(direccionResumen)}</p>}
           <p className="mt-4 text-xs text-gray-500">Los precios incluyen IVA.</p>
         </aside>}
       </div>

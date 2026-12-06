@@ -1,4 +1,5 @@
-import { Link, Outlet, useNavigate } from 'react-router'
+import icono from '../assets/huellitas/icono.png'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../hooks/useAuth'
 import {
     PawPrint,
@@ -35,7 +36,7 @@ export const AdminLayout = () => {
         <div className="hc-admin-shell">
             <header className="hc-admin-topbar">
                 <Link to="/admin" className="hc-admin-brand">
-                    <img src="https://github.com/AmaroLazo/fullstack2_petshop/blob/hileok/img/icono.png?raw=true" alt="" />
+                    <img src={icono} alt="" />
                     <span>Huellitas <strong>Club</strong></span>
                     <small>ADMIN</small>
                 </Link>
@@ -52,11 +53,10 @@ export const AdminLayout = () => {
                     <p className="hc-sidebar-caption">MENÚ PRINCIPAL</p>
                     <nav aria-label="Navegación administrativa">
                         {enlacesAdmin.map(({ texto, ruta, Icono }) => (
-                            <Link key={ruta} to={ruta} className="hc-admin-nav-link">
-                                <Icono size={18} />
+                            <NavLink key={ruta} to={ruta} end={ruta === '/admin'} className="hc-admin-nav-link">
+                                <Icono size={18} aria-hidden="true" />
                                 <span>{texto}</span>
-                                
-                            </Link>
+                            </NavLink>
                         ))}
                     </nav>
                     <div className="hc-sidebar-help">

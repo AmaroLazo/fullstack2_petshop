@@ -3,7 +3,7 @@ import { ArrowLeft, LoaderCircle, Minus, PawPrint, Plus, RefreshCw, ShoppingCart
 import { useDetalleProducto } from '../../hooks/useDetalleProducto'
 import { useAuth } from '../../hooks/useAuth'
 import { useCarrito } from '../../hooks/useCarrito'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 const formatoPrecio = (precio: number | string | null | undefined) =>
   Number(precio ?? 0).toLocaleString('es-CL', {
@@ -17,6 +17,9 @@ export const DetalleProducto = () => {
   const { agregar } = useCarrito()
   const navigate = useNavigate()
   const location = useLocation()
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [location.pathname])
   const [agregando, setAgregando] = useState(false)
   // Este bloqueo es inmediato y evita que varios clics inicien la misma operación.
   const bloqueoAgregar = useRef(false)
@@ -126,7 +129,7 @@ export const DetalleProducto = () => {
             <p className="text-xs text-gray-500">Puedes seleccionar entre 1 y {stock} unidades disponibles.</p>
           </div>
 
-          <div className="mt-5 space-y-2">
+          <div className="mt-5 w-full space-y-2">
             <button
               type="button"
               onClick={agregarAlCarrito}

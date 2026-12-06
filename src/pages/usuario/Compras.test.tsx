@@ -97,7 +97,7 @@ describe('Compras', () => {
     expect(intento.datos.creationKey).toBe(intento.key)
     localStorage.setItem(claveCarrito, JSON.stringify([{ ...item, cantidad: 3 }, extra]))
     fireEvent.click(screen.getByRole('button', { name: 'Recuperar pedido' }))
-    await screen.findByRole('heading', { name: 'Reintentar pago del pedido #42' })
+    await screen.findByRole('heading', { name: 'Reintentar pago del pedido' })
     expect(crearPedido).toHaveBeenNthCalledWith(1, intento.datos)
     expect(crearPedido).toHaveBeenNthCalledWith(2, intento.datos)
     expect(screen.getByText('Método guardado:').parentElement?.textContent).toContain('Crédito')
@@ -131,12 +131,12 @@ describe('Compras', () => {
   it('muestra un pedido, su estado y el producto en el historial', () => {
     vi.mocked(useHistorialCompras).mockReturnValueOnce({
       ...historial,
-      pedidos: [pedidoGuardado],
+      pedidos: [{ ...pedidoGuardado, numeroCompra: 1 }],
       pagosNoDisponibles: [42],
     })
     mostrarCompras()
     const pedido = within(screen.getByRole('article'))
-    expect(pedido.getByRole('heading', { name: 'Pedido #42' })).toBeTruthy()
+    expect(pedido.getByRole('heading', { name: 'Pedido #1' })).toBeTruthy()
     expect(pedido.getByText('Entregado')).toBeTruthy()
     expect(pedido.getByText('2 × Alimento para perro')).toBeTruthy()
     expect(pedido.getByText('No se pudo consultar el pago de este pedido.')).toBeTruthy()

@@ -1,13 +1,25 @@
+import gato1 from '../../assets/huellitas/gato1.png'
+import gato2 from '../../assets/huellitas/gato2.png'
+import gato3 from '../../assets/huellitas/gato3.png'
+import gato4 from '../../assets/huellitas/gato4.png'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { ChevronLeft, ChevronRight, PawPrint, Truck, Heart, ShieldCheck, Search, ArrowRight, ShoppingBag, RefreshCw } from 'lucide-react'
+import { ChevronLeft, ChevronRight, PawPrint, Truck, Heart, ShieldCheck, Search, ArrowRight, ShoppingBag, RefreshCw, Dog, Cat, Bone } from 'lucide-react'
 import { useProductos } from '../../hooks/useProductos'
+import { normalizarBusqueda } from '../../lib/normalizarBusqueda'
+
+const accesosCatalogo = [
+    { titulo: 'Perros', termino: 'perro', Icono: Dog },
+    { titulo: 'Gatos', termino: 'gato', Icono: Cat },
+    { titulo: 'Alimentos', termino: 'alimento', Icono: Bone },
+    { titulo: 'Accesorios', termino: 'accesorio', Icono: ShoppingBag },
+]
 
 const imagenesCarrusel = [
-    'https://raw.githubusercontent.com/AmaroLazo/fullstack2_petshop/refs/heads/amaro/img/gato1.png',
-    'https://raw.githubusercontent.com/AmaroLazo/fullstack2_petshop/refs/heads/amaro/img/gato2.png',
-    'https://raw.githubusercontent.com/AmaroLazo/fullstack2_petshop/refs/heads/amaro/img/gato3.png',
-    'https://raw.githubusercontent.com/AmaroLazo/fullstack2_petshop/refs/heads/amaro/img/gato4.png',
+    gato1,
+    gato2,
+    gato3,
+    gato4,
 ]
 
 const formatoPrecio = (precio: number | string | null | undefined) => {
@@ -26,13 +38,12 @@ export const Tienda = () => {
 
     // La búsqueda utiliza nombre, descripción y categoría que entrega el backend.
     const productosVisibles = useMemo(() => {
-        const textoBusqueda = termino.toLocaleLowerCase('es-CL')
+        const textoBusqueda = normalizarBusqueda(termino)
 
         return productos.filter(({ name, description, categoryName }) => {
-            const textoProducto = [name, description, categoryName]
+            const textoProducto = normalizarBusqueda([name, description, categoryName]
                 .filter(Boolean)
-                .join(' ')
-                .toLocaleLowerCase('es-CL')
+                .join(' '))
 
             return !textoBusqueda || textoProducto.includes(textoBusqueda)
         })
@@ -48,48 +59,61 @@ export const Tienda = () => {
 
     return (
         <div className="hc-home-content">
-            <section className="hc-promo-banner">
-                <div>
-                    <span className="hc-eyebrow"><PawPrint size={15} /> HUELLITAS CLUB</span>
-                    <h1>¡Todo para consentir a tu mascota!</h1>
-                    <p>Envíos gratis en compras sobre $25.000 y <strong>15% de descuento</strong> en alimentos seleccionados.</p>
-                </div>
-                <div className="hc-promo-badge">Amor en cada<br />huellita <Heart size={20} fill="currentColor" /></div>
-            </section>
+            {!termino && <>
+                <div className="hc-home-hero">
+                    <section className="hc-promo-banner">
+                        <div>
+                            <span className="hc-eyebrow"><PawPrint size={15} /> HUELLITAS CLUB</span>
+                            <h1>¡Todo para consentir a tu mascota!</h1>
+                            <p>Envíos gratis en compras sobre $25.000 y <strong>15% de descuento</strong> en alimentos seleccionados.</p>
+                            <Link to="/catalogo" className="hc-home-cta">Explorar catálogo <ArrowRight size={18} /></Link>
+                        </div>
+                    </section>
 
-            <section className="hc-carousel" aria-label="Promociones destacadas">
-                <img src={imagenesCarrusel[slideActual]} alt={`Promoción destacada ${slideActual + 1} de Huellitas Club`} />
-                <button type="button" className="hc-carousel-control hc-carousel-prev" onClick={retrocederSlide} aria-label="Promoción anterior">
-                    <ChevronLeft size={25} />
-                </button>
-                <button type="button" className="hc-carousel-control hc-carousel-next" onClick={avanzarSlide} aria-label="Promoción siguiente">
-                    <ChevronRight size={25} />
-                </button>
-                <div className="hc-carousel-indicators">
-                    {imagenesCarrusel.map((imagen, index) => (
-                        <button
-                            key={imagen}
-                            type="button"
-                            className={slideActual === index ? 'active' : ''}
-                            onClick={() => setSlideActual(index)}
-                            aria-label={`Ver promoción ${index + 1}`}
-                        />
+                    <section className="hc-carousel" aria-label="Promociones destacadas">
+                        <img src={imagenesCarrusel[slideActual]} alt={`Promoción destacada ${slideActual + 1} de Huellitas Club`} fetchPriority={slideActual === 0 ? 'high' : 'auto'} />
+                        <button type="button" className="hc-carousel-control hc-carousel-prev" onClick={retrocederSlide} aria-label="Promoción anterior">
+                            <ChevronLeft size={25} />
+                        </button>
+                        <button type="button" className="hc-carousel-control hc-carousel-next" onClick={avanzarSlide} aria-label="Promoción siguiente">
+                            <ChevronRight size={25} />
+                        </button>
+                        <div className="hc-carousel-indicators">
+                            {imagenesCarrusel.map((imagen, index) => (
+                                <button
+                                    key={imagen}
+                                    type="button"
+                                    className={slideActual === index ? 'active' : ''}
+                                    onClick={() => setSlideActual(index)}
+                                    aria-label={`Ver promoción ${index + 1}`}
+                                    aria-pressed={slideActual === index}
+                                />
+                            ))}
+                        </div>
+                    </section>
+                </div>
+
+                <nav className="hc-home-shortcuts" aria-label="Explorar el catálogo">
+                    {accesosCatalogo.map(({ titulo, termino: consulta, Icono }) => (
+                        <Link key={consulta} to={`/catalogo?q=${consulta}`}>
+                            <span className="hc-home-shortcut-icon"><Icono size={25} aria-hidden="true" /></span>
+                            <strong>{titulo}</strong>
+                            <ArrowRight className="hc-home-shortcut-arrow" size={17} aria-hidden="true" />
+                        </Link>
                     ))}
-                </div>
-            </section>
+                </nav>
 
-            <section className="hc-benefits" aria-label="Beneficios de la tienda">
-                <div><Truck size={24} /><span><strong>Envíos gratis</strong><small>En compras sobre $25.000</small></span></div>
-                <div><Heart size={24} /><span><strong>Amor por las mascotas</strong><small>Productos seleccionados</small></span></div>
-                <div><ShieldCheck size={24} /><span><strong>Compra con confianza</strong><small>Atención cercana y segura</small></span></div>
-            </section>
+                <section className="hc-benefits" aria-label="Beneficios de la tienda">
+                    <div><Truck size={24} /><span><strong>Envíos gratis</strong><small>En compras sobre $25.000</small></span></div>
+                    <div><Heart size={24} /><span><strong>Amor por las mascotas</strong><small>Productos seleccionados</small></span></div>
+                    <div><ShieldCheck size={24} /><span><strong>Compra con confianza</strong><small>Atención cercana y segura</small></span></div>
+                </section>
+            </>}
 
             <section className="hc-products-section" id="productos">
                 <div className="hc-section-heading">
                     <div>
-                        <span className="hc-section-kicker">PARA LOS CONSENTIDOS DE CASA</span>
-                        <h2>{termino ? 'Resultados de búsqueda' : 'Productos disponibles'}</h2>
-                        <p>Estos productos se cargan desde el catálogo de Huellitas.</p>
+                        {termino ? <h1>Resultados de búsqueda</h1> : <h2>Productos disponibles</h2>}
                     </div>
                     <Link to="/catalogo" className="hc-see-all">Ver todos <ArrowRight size={17} /></Link>
                 </div>
@@ -144,14 +168,13 @@ export const Tienda = () => {
                                 <article className="hc-product-card" key={id}>
                                     <Link to={`/producto/${id}`} className="hc-product-image-link" aria-label={`Ver ${name}`}>
                                         {categoryName && <span className="hc-product-tag">{categoryName}</span>}
-                                        {tieneImagen
-                                            ? <img src={imageUrl || ''} alt={name} loading="lazy" />
-                                            : <PawPrint className="hc-product-image-placeholder" size={46} aria-hidden="true" />}
+                                        {tieneImagen && <img key={imageUrl} src={imageUrl || ''} alt={name} loading="lazy"
+                                            onError={(event) => { event.currentTarget.hidden = true }} />}
+                                        <PawPrint className="hc-product-image-placeholder" size={46} aria-hidden="true" />
                                     </Link>
                                     <div className="hc-product-info">
-                                        <span className="hc-product-animal">{categoryName || 'Producto para mascotas'}</span>
                                         <h3><Link to={`/producto/${id}`}>{name}</Link></h3>
-                                        <p>{description || 'Producto seleccionado para el cuidado de tu mascota.'}</p>
+                                        {description && <p>{description}</p>}
                                         <div className="hc-product-bottom">
                                             <div className="hc-home-price">
                                                 <strong>{formatoPrecio(precioActual)}</strong>
